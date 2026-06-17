@@ -43,6 +43,15 @@ no boot, sem você abrir o app.
 >
 > Se mesmo assim não subir após reiniciar, é só abrir o app uma vez.
 
+## Não está atualizando o Discord?
+O app agora **mostra o motivo na própria notificação** (Discord Lyrics):
+- **"Sem acesso a notificações"** → toque na notificação (ou no botão do app) e
+  ative o app na lista. **Isso some toda vez que você atualiza/reinstala o APK** —
+  é a causa nº 1; basta reativar.
+- **"Token inválido (401)"** → o token está errado/expirado; cole de novo no app.
+- **"Nenhuma música tocando"** → toque uma música num player (Spotify, etc.).
+- **"No Discord: 🎵 ..."** → está funcionando (o status foi enviado).
+
 ## Status / o que falta
 - [ ] Testar num aparelho real e ajustar (detecção de mídia varia por fabricante).
 - [ ] Tratar melhor múltiplos players tocando ao mesmo tempo.

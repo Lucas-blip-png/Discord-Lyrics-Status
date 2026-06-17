@@ -98,9 +98,9 @@ object Net {
         }
     }
 
-    /** Atualiza (ou limpa, com text=null) o status customizado do Discord. */
-    fun updateStatus(token: String, text: String?) {
-        try {
+    /** Atualiza (ou limpa, com text=null) o status. Devolve o codigo HTTP (-1 = erro de rede). */
+    fun updateStatus(token: String, text: String?): Int {
+        return try {
             val custom: Any = if (text != null) JSONObject().put("text", text) else JSONObject.NULL
             val body = JSONObject().put("custom_status", custom).toString()
             val req = Request.Builder()
@@ -109,8 +109,9 @@ object Net {
                 .header("authorization", token)
                 .header("content-type", "application/json")
                 .build()
-            client.newCall(req).execute().use { }
+            client.newCall(req).execute().use { it.code }
         } catch (e: Exception) {
+            -1
         }
     }
 }

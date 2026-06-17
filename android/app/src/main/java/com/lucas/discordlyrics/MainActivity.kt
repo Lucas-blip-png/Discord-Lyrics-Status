@@ -32,11 +32,17 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.start).setOnClickListener {
             Prefs.setToken(this, token.text.toString())
             Prefs.setInterval(this, interval.text.toString().toIntOrNull() ?: 5)
-            if (Prefs.token(this).isBlank()) {
-                Toast.makeText(this, "Cole o token primeiro", Toast.LENGTH_SHORT).show()
-            } else {
-                LyricsService.start(this)
-                Toast.makeText(this, "Iniciado", Toast.LENGTH_SHORT).show()
+            when {
+                Prefs.token(this).isBlank() ->
+                    Toast.makeText(this, "Cole o token primeiro", Toast.LENGTH_SHORT).show()
+                !hasNotificationAccess() -> {
+                    Toast.makeText(this, "Conceda o acesso a notificacoes primeiro (passo 1)", Toast.LENGTH_LONG).show()
+                    startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                }
+                else -> {
+                    LyricsService.start(this)
+                    Toast.makeText(this, "Iniciado", Toast.LENGTH_SHORT).show()
+                }
             }
         }
 
@@ -50,5 +56,21 @@ class MainActivity : AppCompatActivity() {
         boot.setOnCheckedChangeListener { _, checked ->
             Prefs.setBootStart(this, checked)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!hasNotificationAccess()) {
+            Toast.makeText(
+                this,
+                "Falta o acesso a notificacoes - toque em 'Conceder acesso a notificacoes'",
+                Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
+
+    private fun hasNotificationAccess(): Boolean {
+        val flat = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: ""
+        return flat.contains(packageName)
     }
 }
