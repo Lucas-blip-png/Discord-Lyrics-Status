@@ -308,10 +308,18 @@ def update_discord_status(text):
 # ---------------------------------------------------------------------------
 # Windows media
 # ---------------------------------------------------------------------------
+# Uma conexao so com o servico de midia do Windows. Cada request_async() cria
+# outra, que continua viva recebendo todos os avisos da musica: depois de horas,
+# o servico (NPSMSvc) e este programa gastam mais de um nucleo de CPU a toa.
+_manager = None
+
+
 async def get_media_info():
+    global _manager
     try:
-        sessions = await MediaManager.request_async()
-        session = sessions.get_current_session()
+        if _manager is None:
+            _manager = await MediaManager.request_async()
+        session = _manager.get_current_session()
 
         if session:
             playback = session.get_playback_info()
@@ -328,7 +336,7 @@ async def get_media_info():
                 "status": playback.playback_status,
             }
     except Exception:
-        pass
+        _manager = None  # servico reiniciado: conecta de novo na proxima volta
 
     return {"status": None}
 
